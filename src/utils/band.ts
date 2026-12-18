@@ -9,6 +9,7 @@ export const bandLinks = [
     { name: 'Instagram', url: 'https://www.instagram.com/replicantnj' },
     { name: 'Facebook', url: 'https://www.facebook.com/replicantband' },
     { name: 'Ampwall', url: 'https://ampwall.com/a/replicant' },
+    { name: 'Metal Archives', url: 'https://www.metal-archives.com/bands/Replicant/3540411923' },
 ];
 
 // Releases, newest first. The newest release's lineup stands in for the current members.

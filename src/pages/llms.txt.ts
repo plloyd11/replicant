@@ -54,7 +54,7 @@ export const GET: APIRoute = async () => {
         `- [Merch store](${site}/#merch): shirts, vinyl, CDs, patches and more, shipped from New Jersey.`,
         `- [Anti-Cosmic Spiral Windbreaker](${site}/shop/anti-cosmic-spiral-windbreaker/)`,
         '',
-        '## Listen and follow',
+        '## Band links',
         '',
         ...bandLinks.map((l) => `- [${l.name}](${l.url})`),
         '',
