@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import PromoBanner from '../components/PromoBanner.astro';
 
 import heroImage from '../assets/tombs-tour/main-flyer.png';
@@ -11,7 +11,9 @@ import tourFlyer from '../assets/tour-flyer.png';
 const title = 'Tombs × Replicant — 2026 Tour';
 const desc =
     'Tombs and Replicant hit the road together in 2026. Tour dates, tickets, and info for the East Coast mini tour.';
-const ogImage = `https://replicant.band${tourFlyer.src}`;
+// The flyer is a 12MB PNG, over Facebook's and X's size limits for share images.
+const ogFlyer = await getImage({ src: tourFlyer, width: 1200, format: 'jpg', quality: 80 });
+const ogImage = `https://replicant.band${ogFlyer.src}`;
 
 const tourDates = [
     {
@@ -94,6 +96,10 @@ const bands = [
     },
 ];
 
+const isoDate = (date: string) => `2026-03-${date.split(' ')[1].padStart(2, '0')}`;
+const today = new Date().toISOString().slice(0, 10);
+const isPast = (date: string) => isoDate(date) < today;
+
 // Resolve flyer images dynamically
 const flyerImages = import.meta.glob<{ default: ImageMetadata }>(
     '/src/assets/tombs-tour/*.{jpg,jpeg,png,webp}',
@@ -101,7 +107,7 @@ const flyerImages = import.meta.glob<{ default: ImageMetadata }>(
 );
 ---
 
-<BaseLayout title={title} desc={desc} image={ogImage}>
+<BaseLayout title={title} desc={desc} image={ogImage} imageWidth={ogFlyer.attributes.width} imageHeight={ogFlyer.attributes.height}>
     <Fragment slot="head">
         <script
             type="application/ld+json"
@@ -117,7 +123,7 @@ const flyerImages = import.meta.glob<{ default: ImageMetadata }>(
                 subEvent: tourDates.map((d) => ({
                     '@type': 'MusicEvent',
                     name: `Tombs × Replicant — ${d.city}`,
-                    startDate: `2026-03-${d.date.split(' ')[1].padStart(2, '0')}`,
+                    startDate: isoDate(d.date),
                     location: {
                         '@type': 'MusicVenue',
                         name: d.venue,
@@ -127,7 +133,7 @@ const flyerImages = import.meta.glob<{ default: ImageMetadata }>(
                         { '@type': 'MusicGroup', name: 'Tombs' },
                         { '@type': 'MusicGroup', '@id': 'https://replicant.band/#band' },
                     ],
-                    ...(d.ticketUrl && {
+                    ...(d.ticketUrl && !isPast(d.date) && {
                         offers: {
                             '@type': 'Offer',
                             url: d.ticketUrl,
@@ -263,14 +269,14 @@ const flyerImages = import.meta.glob<{ default: ImageMetadata }>(
                                                 w/ {show.with.join(', ')}
                                             </span>
                                         )}
-                                        <a
+                                        {!isPast(show.date) && <a
                                             href={show.ticketUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             class="mt-2 inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-replicant-900 text-sm font-bold tracking-[0.15em] uppercase no-underline transition-all duration-300 hover:bg-primary-dark hover:shadow-[0_0_40px_rgba(218,146,82,0.4)] hover:-translate-y-px"
                                         >
                                             Tickets &rarr;
-                                        </a>
+                                        </a>}
                                     </div>
                                 </div>
                             );

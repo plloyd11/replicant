@@ -1,0 +1,262 @@
+---
+import { Image } from 'astro:assets';
+import { festivalDates, showDateParts, showLocation, type Show } from '../../utils/shows';
+
+interface Props {
+    shows: Show[];
+}
+
+const { shows } = Astro.props;
+const listed = shows.slice(0, 3);
+
+// Build-time countdown; the script below recomputes it in the visitor's browser.
+const now = new Date();
+const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+const daysUntil = (iso: string) => Math.round((Date.parse(iso) - today) / 86_400_000);
+const countdown = (days: number) =>
+    days <= 0 ? 'Tonight' : days === 1 ? 'Tomorrow' : `T−${days} days`;
+
+const focusRing =
+    'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary';
+const allShowsLink = `group items-center gap-2 text-sm font-semibold tracking-[0.2em] uppercase text-replicant-200 transition-colors duration-200 hover:text-primary ${focusRing}`;
+---
+
+<section
+    id="shows"
+    data-shows
+    aria-labelledby="shows-heading"
+    class="container px-4 mx-auto lg:px-6 scroll-mt-6 lg:scroll-mt-32 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-12 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-x-20"
+>
+    <!-- Left: heading and the list of shows -->
+    <div>
+        <div class="flex items-end justify-between gap-6 pb-6 border-b border-replicant-700">
+            <h2
+                id="shows-heading"
+                class="text-4xl tracking-wider uppercase text-replicant-100 sm:text-5xl xl:text-6xl"
+            >
+                Upcoming Shows
+            </h2>
+            <a href="/shows/" class={`hidden shrink-0 pb-1.5 sm:inline-flex ${allShowsLink}`}>
+                All shows
+                <svg
+                    class="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg
+                >
+            </a>
+        </div>
+
+        <ol class="shows-list">
+            {
+                listed.map((show, i) => {
+                    const d = showDateParts(show.date);
+                    return (
+                        <li
+                            data-show-row
+                            data-key={i}
+                            data-date={show.date}
+                            class="show-row grid grid-cols-[minmax(0,1fr)_auto] gap-x-5 gap-y-5 py-8 border-b border-replicant-700 lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-x-8 lg:py-10 xl:grid-cols-[11rem_minmax(0,1fr)_auto] xl:items-center xl:gap-x-10"
+                        >
+                            {/* Date: phone and laptop span it beside everything else; wide desktop puts it in line. */}
+                            <time
+                                datetime={show.date}
+                                class="flex items-start col-start-1 row-start-1 gap-3 font-display uppercase leading-none lg:row-span-2 xl:row-span-1"
+                            >
+                                <span class="text-7xl text-primary lg:text-8xl">{d.day}</span>
+                                <span class="flex flex-col gap-2 pt-1.5">
+                                    <span class="text-xl text-replicant-100 lg:text-2xl">
+                                        {d.month}
+                                    </span>
+                                    <span class="text-sm tracking-widest text-replicant-400">
+                                        {d.weekday} {d.year}
+                                    </span>
+                                </span>
+                            </time>
+
+                            {/* Phone and tablet: each show carries its own flyer. */}
+                            <Image
+                                src={show.flyer}
+                                alt=""
+                                width={192}
+                                format="avif"
+                                loading="lazy"
+                                class="col-start-2 row-start-1 self-start w-24 h-auto ring-1 ring-replicant-700 lg:hidden"
+                            />
+
+                            <div class="min-w-0 col-span-2 row-start-2 lg:col-span-1 lg:col-start-2 lg:row-start-1">
+                                <h3 class="text-2xl tracking-wide uppercase text-balance text-replicant-100 lg:text-3xl">
+                                    {show.title}
+                                </h3>
+                                <p class="mt-2 text-lg text-replicant-300">{showLocation(show)}</p>
+                                <p class="flex flex-wrap mt-3 text-xs font-semibold tracking-[0.25em] uppercase gap-x-3 gap-y-1 text-replicant-400">
+                                    <span data-countdown class="whitespace-nowrap">
+                                        {countdown(daysUntil(show.date))}
+                                    </span>
+                                    {show.festival && (
+                                        <span class="whitespace-nowrap">
+                                            <span class="mr-3" aria-hidden="true">
+                                                /
+                                            </span>
+                                            Fest {festivalDates(show.festival)}
+                                        </span>
+                                    )}
+                                </p>
+                            </div>
+
+                            <div class="col-span-2 row-start-3 lg:col-span-1 lg:col-start-2 lg:row-start-2 xl:col-start-3 xl:row-start-1">
+                                {show.tickets ? (
+                                    <a
+                                        href={show.tickets}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class:list={[
+                                            'group inline-flex min-w-44 items-center justify-center gap-3 px-6 py-3.5 text-sm font-bold tracking-[0.15em] uppercase bg-primary text-replicant-900 transition-colors duration-200 hover:bg-primary-dark',
+                                            focusRing,
+                                        ]}
+                                    >
+                                        Tickets
+                                        <span class="sr-only">
+                                            for {show.title} (opens in a new tab)
+                                        </span>
+                                        <svg
+                                            class="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                                            width="14"
+                                            height="14"
+                                            viewBox="0 0 16 16"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2.25"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <path d="M4 12 12 4M5.5 4H12v6.5" />
+                                        </svg>
+                                    </a>
+                                ) : (
+                                    <span class="inline-flex min-w-44 items-center justify-center px-6 py-3.5 text-sm font-bold tracking-[0.15em] uppercase border border-replicant-600 text-replicant-400">
+                                        Tickets TBA
+                                    </span>
+                                )}
+                            </div>
+                        </li>
+                    );
+                })
+            }
+        </ol>
+
+        <a href="/shows/" class={`inline-flex mt-6 sm:hidden ${allShowsLink}`}>
+            All shows
+            <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg
+            >
+        </a>
+    </div>
+
+    <!-- Right (desktop): one big flyer, top-aligned with the heading, that follows the show
+         being hovered or focused and stays in view through a longer list. -->
+    <div class="hidden lg:block lg:sticky lg:top-8 lg:self-start" aria-hidden="true">
+        <div
+            class="relative aspect-[4/5] overflow-hidden ring-1 ring-replicant-700 bg-replicant-1000"
+        >
+            {
+                listed.map((show, i) => (
+                    <Image
+                        src={show.flyer}
+                        alt=""
+                        width={672}
+                        format="avif"
+                        loading="lazy"
+                        data-show-flyer
+                        data-key={i}
+                        class:list={[
+                            'absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] motion-reduce:transition-none',
+                            i > 0 && 'opacity-0',
+                        ]}
+                    />
+                ))
+            }
+        </div>
+    </div>
+</section>
+
+<style>
+    .show-row {
+        transition: opacity 250ms cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    /* Desktop: hovering one show dims the others, so the list reads like a selector. */
+    @media (hover: hover) and (min-width: 64rem) {
+        .shows-list:hover .show-row:not(:hover) {
+            opacity: 0.5;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .show-row {
+            transition: none;
+        }
+    }
+</style>
+
+<script>
+    // The site is static, so refresh each countdown from the visitor's date and drop any
+    // show that has passed since the last deploy. On desktop, the big flyer follows the
+    // show being hovered or focused.
+    const DAY = 86_400_000;
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const countdown = (days: number) =>
+        days <= 0 ? 'Tonight' : days === 1 ? 'Tomorrow' : `T−${days} days`;
+
+    for (const root of document.querySelectorAll<HTMLElement>('[data-shows]')) {
+        const flyers = new Map(
+            [...root.querySelectorAll<HTMLElement>('[data-show-flyer]')].map((f) => [
+                f.dataset.key,
+                f,
+            ]),
+        );
+
+        const rows = [...root.querySelectorAll<HTMLElement>('[data-show-row]')].filter((row) => {
+            const days = Math.round((Date.parse(row.dataset.date ?? '') - today) / DAY);
+            if (days < 0) {
+                row.remove();
+                flyers.get(row.dataset.key)?.remove();
+                flyers.delete(row.dataset.key);
+                return false;
+            }
+            const label = row.querySelector('[data-countdown]');
+            if (label) label.textContent = countdown(days);
+            return true;
+        });
+
+        if (rows.length === 0) {
+            root.remove();
+            continue;
+        }
+
+        const showFlyer = (key?: string) =>
+            flyers.forEach((flyer, k) => flyer.classList.toggle('opacity-0', k !== key));
+
+        showFlyer(rows[0].dataset.key);
+        for (const row of rows) {
+            row.addEventListener('pointerenter', () => showFlyer(row.dataset.key));
+            row.addEventListener('focusin', () => showFlyer(row.dataset.key));
+        }
+    }
+</script>

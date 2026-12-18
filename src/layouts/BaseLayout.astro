@@ -4,6 +4,7 @@ import logoSrc from '../assets/logo-white.png';
 import GlobalNav from '../components/GlobalNav.svelte';
 import GlobalFooter from '../components/GlobalFooter.astro';
 import '../styles/global.css';
+import { bandLinks, bandSummary, getReleasesNewestFirst } from '../utils/band';
 
 const optimizedLogo = await getImage({ src: logoSrc, width: 192, format: 'avif', quality: 80 });
 
@@ -13,9 +14,35 @@ const defaultDesc =
 const defaultImage =
     'https://res.cloudinary.com/observatory-agency/image/upload/v1714658516/replicant/Press%20Photos/press-photo_ymfxpw.jpg';
 
-const { title = defaultTitle, desc = defaultDesc, image = defaultImage } = Astro.props;
+// Pass imageWidth/imageHeight with a custom image; share previews use them to lay out the card.
+const { title = defaultTitle, desc = defaultDesc, image, imageWidth, imageHeight } = Astro.props;
+const ogImage = image ?? defaultImage;
+const ogWidth = image ? imageWidth : 2048;
+const ogHeight = image ? imageHeight : 1366;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+
+const [latestRelease] = await getReleasesNewestFirst();
+
+const bandSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'MusicGroup',
+    '@id': 'https://replicant.band/#band',
+    name: 'Replicant',
+    url: 'https://replicant.band/',
+    description: bandSummary,
+    foundingDate: '2014',
+    foundingLocation: {
+        '@type': 'Place',
+        name: 'New Jersey',
+        address: { '@type': 'PostalAddress', addressRegion: 'NJ', addressCountry: 'US' },
+    },
+    genre: ['Death Metal', 'Dissonant Death Metal', 'Technical Death Metal'],
+    image: defaultImage,
+    logo: new URL(logoSrc.src, Astro.site).href,
+    member: latestRelease?.data.lineup.map((m) => ({ '@type': 'Person', name: m.name })),
+    sameAs: bandLinks.map((l) => l.url),
+};
 ---
 
 <!doctype html>
@@ -38,9 +65,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
         <meta property="og:url" content={canonicalURL} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={desc} />
-        <meta property="og:image" content={image} />
-        <meta property="og:image:width" content="2048" />
-        <meta property="og:image:height" content="1366" />
+        <meta property="og:image" content={ogImage} />
+        {ogWidth && <meta property="og:image:width" content={String(ogWidth)} />}
+        {ogHeight && <meta property="og:image:height" content={String(ogHeight)} />}
         <meta property="og:image:alt" content={title} />
 
         <!-- Twitter -->
@@ -48,27 +75,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
         <meta name="twitter:url" content={canonicalURL} />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={desc} />
-        <meta name="twitter:image" content={image} />
+        <meta name="twitter:image" content={ogImage} />
 
         <!-- JSON-LD Structured Data -->
-        <script
-            type="application/ld+json"
-            set:html={JSON.stringify({
-                '@context': 'https://schema.org',
-                '@type': 'MusicGroup',
-                '@id': 'https://replicant.band/#band',
-                name: 'Replicant',
-                url: 'https://replicant.band',
-                genre: ['Death Metal', 'Dissonant Death Metal', 'Technical Death Metal'],
-                image: defaultImage,
-                sameAs: [
-                    'https://ampwall.com/a/replicant',
-                    'https://www.instagram.com/replicantnj',
-                    'https://www.facebook.com/replicantband',
-                    'https://open.spotify.com/artist/0D3rZuKDs7qaBtoFaQ6tJU',
-                ],
-            })}
-        />
+        <script type="application/ld+json" set:html={JSON.stringify(bandSchema)} />
         <slot name="head" />
 
         <script type="text/javascript" src="//script.crazyegg.com/pages/scripts/0130/9529.js" async

@@ -12,8 +12,12 @@
             anchor: '/discography/',
         },
         {
-            name: 'summer sale',
-            anchor: '/summer-sale/',
+            name: 'shows',
+            anchor: '/shows/',
+        },
+        {
+            name: 'sale',
+            anchor: '/sale/',
         },
     ];
     let { logoSrc = '/assets/logo-white.png' } = $props();

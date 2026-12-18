@@ -58,10 +58,18 @@ const sizeOptions = product.sizes.join('|');
 const siteOrigin = Astro.site?.origin ?? 'https://replicant.band';
 const primaryImageUrl = mainImages[0].src;
 const absoluteImages = mainImages.map((m) => `${siteOrigin}${m.src}`);
-const ogImage = absoluteImages[0];
+// Share previews (Facebook, iMessage, X) don't show AVIF, so the share image is a JPG.
+const ogImageJpg = await getImage({ src: ac1, width: 1200, format: 'jpg', quality: 80 });
+const ogImage = `${siteOrigin}${ogImageJpg.src}`;
 ---
 
-<BaseLayout title={`${product.title} | Replicant`} desc={product.shortDescription} image={ogImage}>
+<BaseLayout
+    title={`${product.title} | Replicant`}
+    desc={product.shortDescription}
+    image={ogImage}
+    imageWidth={ogImageJpg.attributes.width}
+    imageHeight={ogImageJpg.attributes.height}
+>
     <Fragment slot="head">
         <script
             type="application/ld+json"
@@ -75,11 +83,10 @@ const ogImage = absoluteImages[0];
                 brand: { '@type': 'Brand', name: 'Replicant' },
                 offers: {
                     '@type': 'Offer',
-                    url: `https://replicant.band${product.url}`,
+                    url: `https://replicant.band${product.url}/`,
                     price: product.price.toFixed(2),
                     priceCurrency: 'USD',
                     availability: 'https://schema.org/InStock',
-                    priceValidUntil: '2026-12-31',
                 },
             })}
         />

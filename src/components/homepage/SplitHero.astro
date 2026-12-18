@@ -59,13 +59,14 @@ const formats = [
         </div>
 
         <div class="ih-cover">
+            {/* Halftone art compresses badly: quality 55 looks the same as 80 at about 60% of the bytes. */}
             <Image
                 src={cover}
                 alt="Indomitable Hostility cover art by Alex Eckman-Lawn: engine parts, cables and torn flesh fused into one body, rising from black marbled ground under a red sky."
                 widths={[480, 720, 960, 1280, 1440]}
                 sizes="(min-width: 48rem) min(44vw, 74svh, 720px), 100vw"
                 format="avif"
-                quality={80}
+                quality={55}
                 loading="eager"
                 fetchpriority="high"
             />

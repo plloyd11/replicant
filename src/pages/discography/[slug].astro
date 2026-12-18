@@ -4,6 +4,7 @@ import { Image, getImage } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import AudioPlayer from '../../components/AudioPlayer.svelte';
 import { getSizeOptions } from '../../utils/sizes';
+import { formatList, listOf, viaLabel } from '../../utils/band';
 
 export async function getStaticPaths() {
     const allReleases = await getCollection('discography');
@@ -45,7 +46,19 @@ if (!coverImage) {
 
 // Build page meta
 const title = `${data.title} by Replicant | Technical Death Metal`;
-const desc = `${data.title} — ${data.releaseType === 'Full Length' ? `full-length album` : data.releaseType.toLowerCase()} from Replicant. ${data.numTracks} track${data.numTracks !== 1 ? 's' : ''} of dissonant, technical death metal. Released ${data.releaseDate} via ${data.label}. Available on ${data.format.toLowerCase()}.`;
+const released = `released ${data.releaseDate}${viaLabel(data.label)} on ${formatList(data.format)}`;
+// A split's numTracks counts only Replicant's side, so splits name the other bands instead.
+const desc =
+    data.releaseType === 'Split'
+        ? `${data.title} is a split by New Jersey death metal band Replicant with ${listOf(data.additionalArtists ?? [])}, ${released}.`
+        : `${data.title} is a ${data.numTracks}-track ${data.releaseType === 'Full Length' ? 'full-length album' : data.releaseType} by New Jersey death metal band Replicant, ${released}.`;
+// First paragraph of the album write-up, as plain text, for the structured data.
+const summary = release.body
+    ?.trim()
+    .split(/\n\s*\n/)[0]
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`]/g, '')
+    .replace(/\s+/g, ' ');
 
 const ogImage = await getImage({
     src: coverImage,
@@ -153,7 +166,13 @@ const byArtist = data.additionalArtists?.length
     : { '@type': 'MusicGroup', '@id': 'https://replicant.band/#band' };
 ---
 
-<BaseLayout title={title} desc={desc} image={ogImageUrl}>
+<BaseLayout
+    title={title}
+    desc={desc}
+    image={ogImageUrl}
+    imageWidth={ogImage.attributes.width}
+    imageHeight={ogImage.attributes.height}
+>
     <Fragment slot="head">
         <script
             type="application/ld+json"
@@ -185,6 +204,8 @@ const byArtist = data.additionalArtists?.length
                 name: data.title,
                 albumProductionType: 'https://schema.org/StudioAlbum',
                 albumReleaseType: `https://schema.org/${data.albumReleaseType}`,
+                ...(summary && { description: summary }),
+                genre: ['Death Metal', 'Dissonant Death Metal', 'Technical Death Metal'],
                 datePublished: data.datePublished,
                 numTracks: data.numTracks,
                 url: `https://replicant.band/discography/${data.slug}/`,

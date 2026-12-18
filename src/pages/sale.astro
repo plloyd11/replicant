@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Product from '../components/Product.astro';
 import { Image } from 'astro:assets';
-import summerSale from '../assets/sale-hero.png';
+import saleHero from '../assets/sale-hero.png';
 
 interface CloudinaryImage {
     url: string;
@@ -89,8 +89,8 @@ const saleProducts = products
 ---
 
 <BaseLayout
-    title="Summer Sale | Replicant"
-    desc="Shop the Replicant Summer Sale — limited-time deals on shirts, vinyl, CDs, and more from New Jersey death metal band Replicant."
+    title="Sale | Replicant"
+    desc="Shop the Replicant sale: marked-down shirts, vinyl, CDs, and more from New Jersey death metal band Replicant."
 >
     <Fragment slot="head">
         <script
@@ -98,7 +98,7 @@ const saleProducts = products
             set:html={JSON.stringify({
                 '@context': 'https://schema.org',
                 '@type': 'ItemList',
-                name: 'Replicant Summer Sale',
+                name: 'Replicant Sale',
                 itemListElement: saleProducts.map((product, i) => ({
                     '@type': 'ListItem',
                     position: i + 1,
@@ -109,11 +109,10 @@ const saleProducts = products
                         image: product.image?.url,
                         offers: {
                             '@type': 'Offer',
-                            url: 'https://replicant.band/summer-sale/',
+                            url: 'https://replicant.band/sale/',
                             price: (product.price * 0.8).toFixed(2),
                             priceCurrency: 'USD',
                             availability: 'https://schema.org/InStock',
-                            priceValidUntil: '2026-12-31',
                         },
                     },
                 })),
@@ -123,8 +122,8 @@ const saleProducts = products
     <main class="pb-16 sm:pb-24">
         <div class="relative">
             <Image
-                src={summerSale}
-                alt="Summer Sale"
+                src={saleHero}
+                alt=""
                 width={1920}
                 height={1080}
                 class="w-full h-auto"
@@ -134,7 +133,7 @@ const saleProducts = products
                     <h1
                         class="text-5xl font-semibold tracking-tight text-white uppercase text-balance sm:text-8xl"
                     >
-                        Summer Sale
+                        Sale
                     </h1>
                 </div>
             </div>
@@ -144,14 +143,14 @@ const saleProducts = products
                 saleProducts.length > 0 ? (
                     <div class="grid grid-cols-1 gap-y-12 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-3">
                         {saleProducts.map((product) => (
-                            <Product product={product} />
+                            <Product product={product} itemUrl="/sale/" />
                         ))}
                     </div>
                 ) : (
                     <div class="text-center py-20">
                         <p class="mb-2 text-3xl font-bold text-replicant-100">🤘</p>
                         <p class="text-xl font-bold text-replicant-100">
-                            No sale items right now — check back soon!
+                            No sale items right now. Check back soon!
                         </p>
                     </div>
                 )

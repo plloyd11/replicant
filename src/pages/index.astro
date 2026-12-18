@@ -6,12 +6,13 @@ import { Image } from 'astro:assets';
 
 import SplitHero from '../components/homepage/SplitHero.astro';
 import Transmissions from '../components/homepage/Transmissions.astro';
-import Emanations from '../components/homepage/Emanations.astro';
+import ShowsCallout from '../components/homepage/ShowsCallout.astro';
 import Communications from '../components/homepage/Communications.astro';
 import Build from '../components/homepage/Build.astro';
 import WindbreakerCTA from '../components/homepage/WindbreakerCTA.astro';
 import PromoBanner from '../components/PromoBanner.astro';
 import { extractUniqueSizes } from '../utils/sizes';
+import { getUpcomingShows } from '../utils/shows';
 import tombsTour from '../assets/tour-flyer.png';
 
 interface CloudinaryImage {
@@ -41,19 +42,11 @@ interface Review {
     linkToReview: string;
 }
 
-interface Show {
-    title: string;
-    date: string;
-    flyer: { url: string };
-    venueName: string;
-    venue: { latitude: number; longitude: number };
-    description: { html: string };
-    tickets: string;
-}
-
 let products: Product[] = [];
+// Sale items live only on /sale/ (their Snipcart buttons point there), not in the homepage grid.
+let storeProducts: Product[] = [];
+let saleCount = 0;
 let reviews: Review[] = [];
-let shows: Show[] = [];
 let categories: string[] = [];
 let sizes: string[] = [];
 
@@ -85,22 +78,6 @@ try {
                         source
                         linkToReview
                     }
-                    shows {
-                        title
-                        date
-                        tickets
-                        flyer {
-                            url
-                        }
-                        venueName
-                        venue {
-                            latitude
-                            longitude
-                        }
-                        description {
-                            html
-                        }
-                    }
                 }`,
         }),
     });
@@ -108,7 +85,6 @@ try {
         const resultJSON = await result.json();
         products = resultJSON.data.products;
         reviews = resultJSON.data.reviews;
-        shows = resultJSON.data.shows;
 
         // Function to transform Cloudinary URLs to AVIF format with quality optimization
         const transformCloudinaryUrl = (url: string) => {
@@ -142,32 +118,29 @@ try {
             return b.createdAt.getTime() - a.createdAt.getTime();
         });
 
-        shows.sort((a, b) => {
-            return new Date(b.date).getTime() - new Date(a.date).getTime();
-        });
+        storeProducts = products.filter((product) => !product.sale);
+        saleCount = products.length - storeProducts.length;
 
         // Extract unique categories from product types
         const allCategories = new Set<string>();
-        products.forEach((product) => {
+        storeProducts.forEach((product) => {
             if (product.productType) {
                 allCategories.add(product.productType);
             }
         });
 
-        // Add "Sale" category if any products are on sale
-        if (products.some((product) => product.sale)) {
-            allCategories.add('Sale');
-        }
-
         categories = Array.from(allCategories).sort();
 
-        sizes = extractUniqueSizes(products);
+        sizes = extractUniqueSizes(storeProducts);
     } else {
         throw new Error(`${result.status}: ${result.statusText}`);
     }
 } catch (error) {
     console.error('Failed to fetch from CMS:', error);
 }
+
+// Shows live in src/content/shows/ (moved off Hygraph). Their event data is on /shows/.
+const shows = await getUpcomingShows();
 ---
 
 <BaseLayout
@@ -180,7 +153,7 @@ try {
             set:html={JSON.stringify({
                 '@context': 'https://schema.org',
                 '@type': 'ItemList',
-                itemListElement: products.map((product, i) => ({
+                itemListElement: storeProducts.map((product, i) => ({
                     '@type': 'ListItem',
                     position: i + 1,
                     item: {
@@ -196,7 +169,6 @@ try {
                                 : product.price.toFixed(2),
                             priceCurrency: 'USD',
                             availability: 'https://schema.org/InStock',
-                            priceValidUntil: '2026-12-31',
                             shippingDetails: {
                                 '@type': 'OfferShippingDetails',
                                 shippingRate: {
@@ -235,35 +207,6 @@ try {
                 })),
             })}
         />
-        {
-            shows.length > 0 && (
-                <script
-                    type="application/ld+json"
-                    set:html={JSON.stringify(
-                        shows.map((show) => ({
-                            '@context': 'https://schema.org',
-                            '@type': 'MusicEvent',
-                            name: show.title,
-                            startDate: show.date,
-                            location: {
-                                '@type': 'Place',
-                                name: show.venueName,
-                                geo: {
-                                    '@type': 'GeoCoordinates',
-                                    latitude: show.venue.latitude,
-                                    longitude: show.venue.longitude,
-                                },
-                            },
-                            performer: {
-                                '@type': 'MusicGroup',
-                                '@id': 'https://replicant.band/#band',
-                                name: 'Replicant',
-                            },
-                        })),
-                    )}
-                />
-            )
-        }
     </Fragment>
     <SplitHero
         lp={products.find((p) => p.slug === 'indom-lp')}
@@ -273,13 +216,39 @@ try {
         <WindbreakerCTA />
         <section id="merch" class="px-4 mx-auto lg:px-6 scroll-mt-6 lg:scroll-mt-32">
             <h2 class="section-header pt-8 lg:pt-16 !mb-8">Replicant Merch</h2>
+            {
+                saleCount > 0 && (
+                    <p class="-mt-4 mb-10 text-center">
+                        <a
+                            href="/sale/"
+                            class="group inline-flex items-center gap-2 text-sm font-semibold tracking-[0.2em] uppercase text-primary transition-colors duration-200 hover:text-primary-dark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                        >
+                            Shop the sale ({saleCount} {saleCount === 1 ? 'item' : 'items'})
+                            <svg
+                                class="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 16 16"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M3 8h10M9 4l4 4-4 4" />
+                            </svg>
+                        </a>
+                    </p>
+                )
+            }
             <CategoryFilter client:load categories={categories} sizes={sizes}>
                 <div>
                     <div
                         id="product-grid"
                         class="grid grid-cols-1 gap-y-12 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-3"
                     >
-                        {products.map((product) => <Product product={product} />)}
+                        {storeProducts.map((product) => <Product product={product} />)}
                     </div>
                     <div id="no-results" class="hidden no-results">
                         <div class="no-results-content">
@@ -292,11 +261,8 @@ try {
                 </div>
             </CategoryFilter>
         </section>
+        {shows.length > 0 && <ShowsCallout shows={shows} />}
         <PromoBanner />
-        <!-- <section id="emanations" class="container px-4 mx-auto lg:px-6 scroll-mt-6 lg:scroll-mt-32">
-            <h2 class="section-header">Emanations</h2>
-            <Emanations shows={shows} />
-        </section> -->
         <section
             id="transmissions"
             class="scroll-mt-6 lg:scroll-mt-32 border-t-2 border-replicant-700"
@@ -306,16 +272,16 @@ try {
                 <Transmissions />
             </div>
         </section>
+        <section id="build" class="container px-4 mx-auto lg:px-6 scroll-mt-6 lg:scroll-mt-32">
+            <h2 class="section-header">Build</h2>
+            <Build />
+        </section>
         <section
             id="communications"
             class="container px-4 mx-auto lg:px-6 scroll-mt-6 lg:scroll-mt-32"
         >
             <h2 class="section-header pt-8 lg:pt-16 !mb-8">Communications</h2>
             <Communications />
-        </section>
-        <section id="build" class="container px-4 mx-auto lg:px-6 scroll-mt-6 lg:scroll-mt-32">
-            <h2 class="section-header">Build</h2>
-            <Build />
         </section>
     </main>
 </BaseLayout>

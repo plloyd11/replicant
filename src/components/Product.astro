@@ -2,7 +2,9 @@
 import Lightbox from './Lightbox.astro';
 import { getSizeOptions, formatSizesForDisplay, parseSizes } from '../utils/sizes';
 
-const { product } = Astro.props;
+// itemUrl: the page Snipcart crawls to confirm this product's price. It must render this product's
+// button at this price: '/' for the homepage grid, '/sale/' for sale items.
+const { product, itemUrl = '/' } = Astro.props;
 
 const remainingSizes = parseSizes(product.sizes);
 
@@ -96,7 +98,7 @@ const filterSizes = formatSizesForDisplay(product.sizes, product.productType);
                     class="flex relative justify-center items-center px-8 py-2 text-sm font-medium rounded-md border border-transparent transition-all duration-200 cursor-pointer snipcart-add-item bg-replicant-200 text-replicant-900 hover:bg-replicant-400"
                     data-item-id={product.id}
                     data-item-price={displayPrice}
-                    data-item-url="/"
+                    data-item-url={itemUrl}
                     data-item-description={product.description}
                     data-item-image={imageUrl}
                     data-item-name={product.title}
@@ -111,7 +113,7 @@ const filterSizes = formatSizesForDisplay(product.sizes, product.productType);
                     class="flex relative justify-center items-center px-8 py-2 text-sm font-medium rounded-md border border-transparent transition-all duration-200 cursor-pointer snipcart-add-item bg-replicant-200 text-replicant-900 hover:bg-replicant-400"
                     data-item-id={product.id}
                     data-item-price={displayPrice}
-                    data-item-url="/"
+                    data-item-url={itemUrl}
                     data-item-file-guid={product.fileGuid}
                     data-item-shippable="false"
                     data-item-description={product.description}
@@ -125,7 +127,7 @@ const filterSizes = formatSizesForDisplay(product.sizes, product.productType);
                     class="flex relative justify-center items-center px-8 py-2 text-sm font-medium rounded-md border border-transparent transition-all duration-200 cursor-pointer snipcart-add-item bg-replicant-200 text-replicant-900 hover:bg-replicant-400"
                     data-item-id={product.id}
                     data-item-price={displayPrice}
-                    data-item-url="/"
+                    data-item-url={itemUrl}
                     data-item-description={product.description}
                     data-item-image={imageUrl}
                     data-item-name={product.title}
