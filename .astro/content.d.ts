@@ -178,6 +178,14 @@ declare module 'astro:content' {
   rendered?: RenderedContent;
   filePath?: string;
 }>;
+"tours": Record<string, {
+  id: string;
+  body?: string;
+  collection: "tours";
+  data: InferEntrySchema<"tours">;
+  rendered?: RenderedContent;
+  filePath?: string;
+}>;
 
 	};
 

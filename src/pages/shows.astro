@@ -95,13 +95,18 @@ const desc = shows.length
                                             <p class="mt-3 text-lg text-replicant-300">
                                                 {showLocation(show)}
                                             </p>
+                                            {show.with && show.with.length > 0 && (
+                                                <p class="mt-1 text-replicant-400">
+                                                    w/ {show.with.join(', ')}
+                                                </p>
+                                            )}
                                             {show.festival && (
                                                 <p class="mt-1 text-replicant-400">
                                                     Festival runs {festivalDates(show.festival)}
                                                 </p>
                                             )}
                                         </div>
-                                        {(show.tickets || show.venue) && (
+                                        {(show.tickets || show.venue || show.tour) && (
                                             <div class="flex flex-wrap items-center gap-6">
                                                 {show.tickets && (
                                                     <a
@@ -121,6 +126,14 @@ const desc = shows.length
                                                         class="text-lg underline text-primary hover:text-primary-dark"
                                                     >
                                                         Directions to {show.venue}
+                                                    </a>
+                                                )}
+                                                {show.tour && (
+                                                    <a
+                                                        href={`/tours/${show.tour.id}/`}
+                                                        class="text-lg underline text-primary hover:text-primary-dark"
+                                                    >
+                                                        Tour info
                                                     </a>
                                                 )}
                                             </div>

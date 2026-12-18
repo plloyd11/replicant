@@ -24,6 +24,10 @@ No lint or test commands are configured. Use `npm run build` to verify correctne
 
 Album data lives in `src/content/discography/*.md` as frontmatter (tracks, reviews, lineup, credits, etc.) with markdown body for the album description. Schema defined in `src/content.config.ts`. The dynamic route `src/pages/discography/[slug].astro` renders all album pages from a single template, conditionally showing sections (audio player, press, buy, music videos) based on what data is populated.
 
+Shows live in `src/content/shows/*.md` (one file per date, flyers in `src/assets/shows/`). Upcoming ones feed `/shows/`, the homepage shows section (`ShowsCallout.astro`) and `/llms.txt`; helpers are in `src/utils/shows.ts`. A show drops off at the first deploy after its date (the homepage also hides it client-side).
+
+Tours live in `src/content/tours/*.md` and render at `/tours/<file-name>/` via `src/pages/tours/[slug].astro`. A tour's dates are shows whose `tour` field names it. `src/content/tours/_example.md` documents every field (files starting with `_` are skipped). When retiring a tour page, add a 301 in `public/_redirects`.
+
 ### Data Sources
 
 - **Products**: Fetched from Hygraph GraphQL CMS (`PUBLIC_GRAPHCMS_API` env var) at build time, filtered by `productFilterTerm` per album

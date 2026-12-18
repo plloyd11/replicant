@@ -1,3 +1,7 @@
 # Old sale URL (renamed December 2026)
 /summer-sale    /sale/    301
 /summer-sale/   /sale/    301
+
+# Tombs × Replicant 2026 tour page (retired; tours now live at /tours/<name>/)
+/tombs-replicant-2026    /shows/    301
+/tombs-replicant-2026/   /shows/    301

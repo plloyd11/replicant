@@ -1,0 +1,152 @@
+{
+  "$ref": "#/definitions/tours",
+  "definitions": {
+    "tours": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "headliners": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "tagline": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "poster": {
+          "type": "string"
+        },
+        "heroImage": {
+          "type": "string"
+        },
+        "heroVideo": {
+          "type": "object",
+          "properties": {
+            "mp4": {
+              "type": "string",
+              "format": "uri"
+            },
+            "hls": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "required": [
+            "mp4"
+          ],
+          "additionalProperties": false
+        },
+        "bands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "bio": {
+                "type": "string"
+              },
+              "photo": {
+                "type": "string"
+              },
+              "photoAlt": {
+                "type": "string"
+              },
+              "links": {
+                "type": "object",
+                "properties": {
+                  "bandcamp": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "spotify": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "instagram": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "additionalProperties": false,
+                "default": {}
+              }
+            },
+            "required": [
+              "name",
+              "bio",
+              "photo"
+            ],
+            "additionalProperties": false
+          },
+          "default": []
+        },
+        "press": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "quote": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "link": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "quote",
+              "source",
+              "link"
+            ],
+            "additionalProperties": false
+          },
+          "default": []
+        },
+        "videos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "youtubeId": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "youtubeId",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "default": []
+        },
+        "$schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "headliners",
+        "tagline",
+        "description",
+        "poster"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

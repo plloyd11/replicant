@@ -13,6 +13,14 @@ export async function getUpcomingShows() {
         .sort((a, b) => a.date.localeCompare(b.date));
 }
 
+// Every date on a tour (past ones included), soonest first.
+export async function getTourShows(tourId: string) {
+    return (await getCollection('shows'))
+        .map((entry) => entry.data)
+        .filter((show) => show.tour?.id === tourId)
+        .sort((a, b) => a.date.localeCompare(b.date));
+}
+
 // Dates are calendar days ('2027-05-28'), so read them at noon UTC and format in UTC:
 // no timezone can shift them to the day before.
 const asDate = (iso: string) => new Date(`${iso}T12:00:00Z`);
@@ -22,6 +30,9 @@ const fmt = (iso: string, options: Intl.DateTimeFormatOptions) =>
 // 'Friday, May 28, 2027'
 export const showDate = (iso: string) =>
     fmt(iso, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+// 'Wednesday, March 25'
+export const showDateShort = (iso: string) => fmt(iso, { weekday: 'long', month: 'long', day: 'numeric' });
 
 // { weekday: 'Fri', month: 'May', day: '28', year: '2027' } (day is zero-padded: '07')
 export const showDateParts = (iso: string) => ({
@@ -49,12 +60,15 @@ export const directionsUrl = (show: Show) =>
     )}`;
 
 // schema.org MusicEvent for search engines; goes on the page that lists the show.
-export async function showEventSchema(show: Show, site: URL) {
+export async function showEventSchema(show: Show, site: URL, pagePath = '/shows/') {
     const flyer = await getImage({ src: show.flyer, width: 1080, format: 'jpg', quality: 80 });
     // 'Replicant play Maryland Deathfest 2027 at Baltimore Soundstage in Baltimore, MD on
     // Friday, May 28, 2027. The festival runs May 27 – 30, 2027.'
     const description = [
-        `Replicant play ${show.title}${show.venue ? ` at ${show.venue}` : ''} in ${showPlace(show)} on ${showDate(show.date)}.`,
+        show.tour
+            ? `${show.title} at ${showLocation(show)} on ${showDate(show.date)}.`
+            : `Replicant play ${show.title}${show.venue ? ` at ${show.venue}` : ''} in ${showPlace(show)} on ${showDate(show.date)}.`,
+        show.with?.length && `With ${show.with.join(', ')}.`,
         show.festival && `The festival runs ${festivalDates(show.festival)}.`,
     ]
         .filter(Boolean)
@@ -62,14 +76,14 @@ export async function showEventSchema(show: Show, site: URL) {
     return {
         '@context': 'https://schema.org',
         '@type': 'MusicEvent',
-        name: `Replicant at ${show.title}`,
+        name: show.tour ? `${show.title}: ${showPlace(show)}` : `Replicant at ${show.title}`,
         description,
         startDate: show.date,
         endDate: show.date, // one-day appearance, even inside a longer festival
         eventStatus: 'https://schema.org/EventScheduled',
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
         image: new URL(flyer.src, site).href,
-        url: new URL('/shows/', site).href,
+        url: new URL(pagePath, site).href,
         location: {
             '@type': 'Place',
             name: show.venue ?? show.city,
